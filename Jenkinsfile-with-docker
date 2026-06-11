@@ -1,0 +1,52 @@
+pipeline {
+    agent any
+    
+    stages {
+        stage('Checkout') {
+            steps {
+                echo 'Pulling code from GitHub repository...'
+                git url: 'https://github.com/your-username/your-repo.git', branch: 'main'
+            }
+        }
+        
+        stage('Build') {
+            steps {
+                echo 'Building the application...'
+                sh 'npm install'
+            }
+        }
+        
+        stage('Test') {
+            steps {
+                echo 'Running tests...'
+                sh 'npm test'
+            }
+        }
+        
+        stage('Docker Build') {
+            steps {
+                echo 'Building Docker image...'
+                sh 'docker build -t simple-node-app .'
+            }
+        }
+        
+        stage('Deploy (Docker)') {
+            steps {
+                echo 'Deploying via Docker...'
+                sh 'docker stop simple-node-app || true'
+                sh 'docker rm simple-node-app || true'
+                sh 'docker run -d --name simple-node-app -p 3000:3000 simple-node-app'
+                echo 'Application deployed successfully at http://localhost:3000'
+            }
+        }
+    }
+    
+    post {
+        success {
+            echo 'Pipeline completed successfully!'
+        }
+        failure {
+            echo 'Pipeline failed!'
+        }
+    }
+}
