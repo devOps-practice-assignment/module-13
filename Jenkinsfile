@@ -4,8 +4,9 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                echo 'Pulling code from GitHub repository...'
-                git url: 'https://github.com/your-username/your-repo.git', branch: 'main'
+                echo 'Code already pulled from GitHub repository!'
+                // We don't need another git step here - SCM checkout already gave us the code
+                sh 'ls -la'
             }
         }
         
